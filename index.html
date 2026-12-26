@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería de Terrenos</title>
+  <style>
+    /* Estilos de la Galería Especial */
+    .galeria-container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #1a1d24;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+    }
+
+    .galeria-header {
+      padding: 16px 24px;
+      background: #232730;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #323744;
+    }
+
+    .galeria-titulo {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .rango-controles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .rango-controles input {
+      width: 60px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #454c5e;
+      background: #14171c;
+      color: #fff;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .btn-aplicar {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-aplicar:hover {
+      background: #2563eb;
+    }
+
+    /* Área de visualización de la imagen */
+    .visor-imagen {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      background: #0f1115;
+      overflow: hidden;
+    }
+
+    .visor-imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    .etiqueta-flotante {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      background: rgba(15, 17, 21, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Barra de progreso */
+    .barra-progreso-contenedor {
+      width: 100%;
+      height: 4px;
+      background: #2c313d;
+    }
+
+    .barra-progreso {
+      height: 100%;
+      width: 0%;
+      background: #3b82f6;
+      transition: width 0.1s linear;
+    }
+
+    /* Controles inferiores */
+    .galeria-controles {
+      padding: 14px 24px;
+      background: #232730;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .botones-navegacion {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-ctrl {
+      background: #323846;
+      color: #fff;
+      border: 1px solid #454c5e;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-ctrl:hover {
+      background: #424a5c;
+    }
+
+    .btn-play-pause {
+      background: #10b981;
+      border-color: #059669;
+      min-width: 110px;
+    }
+
+    .btn-play-pause:hover {
+      background: #059669;
+    }
+
+    .btn-play-pause.pausado {
+      background: #f59e0b;
+      border-color: #d97706;
+    }
+
+    .contador-texto {
+      font-size: 0.9rem;
+      color: #a0a8b8;
+    }
+
+    @media (max-width: 600px) {
+      .visor-imagen {
+        height: 300px;
+      }
+      .galeria-header, .galeria-controles {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INICIO DEL BLOQUE DE LA GALERÍA -->
+  <section class="galeria-container" aria-label="Galería de Terrenos">
+    <div class="galeria-header">
+      <h2 class="galeria-titulo">Recorrido de Terrenos</h2>
+      
+      <!-- Selector de rango (ej. terreno1 a terreno20) -->
+      <div class="rango-controles">
+        <label for="inputInicio">Desde:</label>
+        <input type="number" id="inputInicio" min="1" max="30" value="1">
+        <label for="inputFin">Hasta:</label>
+        <input type="number" id="inputFin" min="1" max="30" value="30">
+        <button class="btn-aplicar" id="btnAplicarRango">Ejecutar Rango</button>
+      </div>
+    </div>
+
+    <div class="visor-imagen">
+      <img id="imagenActual" src="imagenes/terreno1.jpg" alt="Terreno 1">
+      <div class="etiqueta-flotante" id="etiquetaTerreno">Terreno 1</div>
+    </div>
+
+    <div class="barra-progreso-contenedor">
+      <div class="barra-progreso" id="barraProgreso"></div>
+    </div>
+
+    <div class="galeria-controles">
+      <div class="botones-navegacion">
+        <button class="btn-ctrl" id="btnAnterior">◀ Anterior</button>
+        <button class="btn-ctrl btn-play-pause" id="btnPlayPause">⏸ Pausar</button>
+        <button class="btn-ctrl" id="btnSiguiente">Siguiente ▶</button>
+      </div>
+      <div class="contador-texto" id="contadorTexto">Mostrando 1 de 30</div>
+    </div>
+  </section>
+  <!-- FIN DEL BLOQUE DE LA GALERÍA -->
+
+  <script>
+    (function() {
+      // Configuración: ajusta la carpeta y extensión si tus archivos son .png o .jpeg
+      const CARPETA = "imagenes/";
+      const PREFIJO = "terreno";
+      const EXTENSION = ".jpg";
+      const TIEMPO_CAMBIO_MS = 3500; // 3.5 segundos por imagen
+
+      let inicioRango = 1;
+      let finRango = 30;
+      let indiceActual = inicioRango;
+      let enReproduccion = true;
+      let progreso = 0;
+      let timerProgreso = null;
+
+      // Referencias del DOM
+      const imgEl = document.getElementById("imagenActual");
+      const etiquetaEl = document.getElementById("etiquetaTerreno");
+      const contadorEl = document.getElementById("contadorTexto");
+      const barraEl = document.getElementById("barraProgreso");
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnAnterior = document.getElementById("btnAnterior");
+      const btnSiguiente = document.getElementById("btnSiguiente");
+      const btnAplicar = document.getElementById("btnAplicarRango");
+      const inputInicio = document.getElementById("inputInicio");
+      const inputFin = document.getElementById("inputFin");
+
+      function mostrarTerreno(numero) {
+        imgEl.style.opacity = 0;
+
+        setTimeout(() => {
+          imgEl.src = `${CARPETA}${PREFIJO}${numero}${EXTENSION}`;
+          imgEl.alt = `Terreno ${numero}`;
+          etiquetaEl.textContent = `Terreno ${numero}`;
+          
+          const totalEnRango = (finRango - inicioRango) + 1;
+          const posicionEnRango = (numero - inicioRango) + 1;
+          contadorEl.textContent = `Mostrando ${posicionEnRango} de ${totalEnRango} (Rango: ${inicioRango} - ${finRango})`;
+          
+          imgEl.style.opacity = 1;
+        }, 200);
+
+        reiniciarProgreso();
+      }
+
+      function siguiente() {
+        indiceActual++;
+        if (indiceActual > finRango) {
+          indiceActual = inicioRango;
+        }
+        mostrarTerreno(indiceActual);
+      }
+
+      function anterior() {
+        indiceActual--;
+        if (indiceActual < inicioRango) {
+          indiceActual = finRango;
+        }
+        mostrarTerreno(indiceActual);
+      }
+
+      function reiniciarProgreso() {
+        progreso = 0;
+        barraEl.style.width = "0%";
+      }
+
+      function iniciarTimer() {
+        clearInterval(timerProgreso);
+        const paso = 100; // actualización cada 100ms
+        const incremento = (paso / TIEMPO_CAMBIO_MS) * 100;
+
+        timerProgreso = setInterval(() => {
+          if (!enReproduccion) return;
+          progreso += incremento;
+          barraEl.style.width = `${Math.min(progreso, 100)}%`;
+
+          if (progreso >= 100) {
+            siguiente();
+          }
+        }, paso);
+      }
+
+      function togglePlayPause() {
+        enReproduccion = !enReproduccion;
+        if (enReproduccion) {
+          btnPlayPause.textContent = "⏸ Pausar";
+          btnPlayPause.classList.remove("pausado");
+        } else {
+          btnPlayPause.textContent = "▶ Reanudar";
+          btnPlayPause.classList.add("pausado");
+        }
+      }
+
+      // Aplicar rango personalizado (ej. 1 a 20)
+      btnAplicar.addEventListener("click", () => {
+        let nuevoInicio = parseInt(inputInicio.value, 10);
+        let nuevoFin = parseInt(inputFin.value, 10);
+
+        // Validaciones
+        if (isNaN(nuevoInicio) || nuevoInicio < 1) nuevoInicio = 1;
+        if (nuevoInicio > 30) nuevoInicio = 30;
+        if (isNaN(nuevoFin) || nuevoFin < 1) nuevoFin = 30;
+        if (nuevoFin > 30) nuevoFin = 30;
+
+        if (nuevoInicio > nuevoFin) {
+          const temp = nuevoInicio;
+          nuevoInicio = nuevoFin;
+          nuevoFin = temp;
+        }
+
+        inputInicio.value = nuevoInicio;
+        inputFin.value = nuevoFin;
+
+        inicioRango = nuevoInicio;
+        finRango = nuevoFin;
+        indiceActual = inicioRango;
+        enReproduccion = true;
+        btnPlayPause.textContent = "⏸ Pausar";
+        btnPlayPause.classList.remove("pausado");
+
+        mostrarTerreno(indiceActual);
+      });
+
+      btnPlayPause.addEventListener("click", togglePlayPause);
+      btnSiguiente.addEventListener("click", siguiente);
+      btnAnterior.addEventListener("click", anterior);
+
+      // Iniciar galería
+      mostrarTerreno(indiceActual);
+      iniciarTimer();
+    })();
+  </script>
+</body>
+</html>
